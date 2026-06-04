@@ -1,0 +1,430 @@
+/* ============================================================================
+   ATLAS OF DETERMINISTIC FORMS — Plate VII
+   A vintage scientific-atlas treatment. Aged paper, ink serifs, engraved
+   plate framing. Intentionally hides all Quarto chrome.
+   ============================================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,700;0,900;1,400;1,500&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=JetBrains+Mono:wght@400;500&display=swap');
+
+/* ----------------------------------------------------------------- tokens */
+:root {
+  --paper-base:  #f4ecd8;            /* aged cream                       */
+  --paper-deep:  #ece1c6;            /* shadowed paper                   */
+  --paper-edge:  #e3d6b6;            /* plate edge                       */
+  --ink:         #2b2118;            /* sepia-black text                 */
+  --ink-soft:    #5a4a38;            /* faded ink                        */
+  --ink-faint:   #8a7659;            /* very faded annotation            */
+  --oxblood:     #8c2f1e;            /* the single accent                */
+  --oxblood-dim: #a85a45;
+  --rule:        #b9a87f;            /* engraved rule lines              */
+  --gilt:        #9c7b3c;            /* faded gold                       */
+
+  --display: "Playfair Display", Georgia, serif;
+  --body:    "EB Garamond", "Iowan Old Style", Georgia, serif;
+  --mono:    "JetBrains Mono", ui-monospace, monospace;
+
+  --measure: 680px;
+}
+
+/* --------------------------------------------------------- reset & canvas */
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  padding: 0;
+  color: var(--ink);
+  font-family: var(--body);
+  font-weight: 400;
+  font-size: 20px;
+  line-height: 1.62;
+  background-color: var(--paper-base);
+  /* layered paper grain: fine noise via repeating gradients + soft vignette */
+  background-image:
+    radial-gradient(1200px 800px at 50% -10%, rgba(255,250,235,0.7), transparent 60%),
+    radial-gradient(100% 120% at 50% 50%, transparent 60%, rgba(90,70,40,0.10) 100%),
+    repeating-linear-gradient(0deg,   rgba(120,95,55,0.020) 0, rgba(120,95,55,0.020) 1px, transparent 1px, transparent 3px),
+    repeating-linear-gradient(90deg,  rgba(120,95,55,0.018) 0, rgba(120,95,55,0.018) 1px, transparent 1px, transparent 4px);
+  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  font-feature-settings: "liga" 1, "onum" 1, "kern" 1;
+}
+
+/* -------------------------------------------- nuke Quarto default chrome */
+#quarto-margin-sidebar,
+#quarto-sidebar,
+.nav-footer,
+#quarto-document-content > nav,
+.quarto-title-meta,
+.quarto-title-banner,
+#title-block-header > h1.title,
+header#title-block-header { display: none !important; }
+
+#quarto-content,
+main.content,
+.page-columns,
+.column-page,
+.content {
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  grid-template-columns: none !important;
+  display: block !important;
+}
+main { padding: 0 !important; }
+
+/* ----------------------------------------------------------------- shell */
+.wrap {
+  max-width: var(--measure);
+  margin: 0 auto;
+  padding: 0 32px;
+}
+
+/* ------------------------------------------------------ frontispiece */
+.frontis {
+  text-align: center;
+  padding: 5.5rem 0 3.5rem;
+  position: relative;
+}
+
+/* the running head, like a library catalogue card */
+.running-head {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  margin: 0 0 2.6rem;
+}
+
+.atlas-mark {
+  font-family: var(--display);
+  font-style: italic;
+  font-weight: 400;
+  font-size: 1.05rem;
+  letter-spacing: 0.04em;
+  color: var(--oxblood);
+  margin: 0 0 0.4rem;
+}
+
+.plate-no {
+  font-family: var(--mono);
+  font-size: 0.74rem;
+  letter-spacing: 0.5em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  margin: 0 0 1.8rem;
+  padding-left: 0.5em;
+}
+
+.title-main {
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: clamp(3rem, 9vw, 6.2rem);
+  line-height: 0.98;
+  letter-spacing: 0.005em;
+  margin: 0;
+  color: var(--ink);
+}
+.title-main em {
+  font-style: italic;
+  font-weight: 500;
+  color: var(--oxblood);
+}
+
+/* ornamental divider */
+.ornament {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  margin: 2.4rem auto;
+  color: var(--rule);
+  max-width: 320px;
+}
+.ornament::before,
+.ornament::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--rule), transparent);
+}
+.ornament span {
+  font-family: var(--display);
+  color: var(--gilt);
+  font-size: 1.1rem;
+}
+
+.subtitle {
+  font-family: var(--body);
+  font-style: italic;
+  font-size: clamp(1.1rem, 2.2vw, 1.4rem);
+  line-height: 1.5;
+  color: var(--ink-soft);
+  max-width: 42ch;
+  margin: 0 auto;
+}
+
+.attribution {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  margin-top: 2.6rem;
+}
+
+/* the equation specimen — a framed label card */
+.specimen {
+  margin: 3.2rem auto 0;
+  max-width: 460px;
+  border: 1px solid var(--rule);
+  outline: 1px solid var(--rule);
+  outline-offset: 4px;
+  background: rgba(255,252,243,0.5);
+  padding: 1.8rem 2rem;
+}
+.specimen .specimen-label {
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  margin-bottom: 1.1rem;
+}
+.specimen .eqline {
+  font-family: var(--display);
+  font-style: italic;
+  font-size: 1.5rem;
+  line-height: 1.9;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.specimen .eqline b { font-style: normal; font-weight: 700; color: var(--oxblood); }
+.specimen .eqline .frac { font-style: normal; }
+
+/* ----------------------------------------------------------- body prose */
+section.level2, section.level3 { margin: 0; }
+
+.prose { padding: 1rem 0 3rem; }
+
+.prose h2 {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: clamp(1.9rem, 4.5vw, 2.7rem);
+  line-height: 1.08;
+  letter-spacing: 0.005em;
+  margin: 3rem 0 1.4rem;
+  color: var(--ink);
+  text-align: center;
+}
+
+.prose h3 {
+  font-family: var(--body);
+  font-weight: 600;
+  font-variant: small-caps;
+  font-size: 1.25rem;
+  letter-spacing: 0.12em;
+  color: var(--oxblood);
+  margin: 2.6rem 0 0.8rem;
+  text-align: center;
+}
+
+.prose p { margin: 0 0 1.3rem; hyphens: auto; }
+.prose p > strong { font-weight: 600; color: var(--ink); }
+
+.prose a {
+  color: var(--oxblood);
+  text-decoration: none;
+  border-bottom: 1px solid var(--oxblood-dim);
+}
+.prose a:hover { color: var(--oxblood-dim); }
+
+/* drop cap */
+.lead > p:first-child::first-letter {
+  font-family: var(--display);
+  font-weight: 900;
+  float: left;
+  font-size: 5.2rem;
+  line-height: 0.72;
+  padding: 0.08em 0.1em 0 0;
+  color: var(--oxblood);
+}
+/* justify the opening section like a printed page */
+.lead p { text-align: justify; }
+
+/* pull-quote, set as an engraved epigraph */
+.epigraph {
+  font-family: var(--display);
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(1.4rem, 3.4vw, 2rem);
+  line-height: 1.4;
+  color: var(--ink);
+  text-align: center;
+  margin: 3.2rem auto;
+  max-width: 26ch;
+}
+.epigraph::before { content: "“"; color: var(--rule); }
+.epigraph::after  { content: "”"; color: var(--rule); }
+
+/* ------------------------------------------------------------- the plate */
+.plate-band {
+  padding: 3rem 0 2rem;
+}
+.plate {
+  /* engraved double frame */
+  border: 1.5px solid var(--ink-soft);
+  padding: 14px;
+  background: rgba(255,252,244,0.55);
+  box-shadow: 0 2px 0 rgba(90,70,40,0.06), inset 0 0 0 1px var(--paper-base);
+  position: relative;
+}
+.plate::after {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  border: 0.75px solid var(--rule);
+  pointer-events: none;
+}
+.plate-inner { position: relative; z-index: 1; }
+
+.cell-output-display img,
+figure img,
+.plate img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+figure, .quarto-figure, .cell-output-display { margin: 0; }
+
+/* engraved caption beneath the plate */
+.plate-caption {
+  text-align: center;
+  margin-top: 1.6rem;
+}
+.plate-caption .figlabel {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--oxblood);
+  margin-bottom: 0.6rem;
+}
+.plate-caption .figtitle {
+  font-family: var(--display);
+  font-style: italic;
+  font-size: 1.2rem;
+  color: var(--ink);
+  margin-bottom: 0.5rem;
+}
+.plate-caption .fignote {
+  font-family: var(--body);
+  font-size: 0.92rem;
+  font-style: italic;
+  color: var(--ink-soft);
+  max-width: 52ch;
+  margin: 0 auto;
+}
+
+/* -------------------------------------------------- parameters table */
+.params {
+  margin: 2.6rem auto;
+  max-width: 520px;
+  border-top: 1.5px solid var(--ink-soft);
+  border-bottom: 1.5px solid var(--ink-soft);
+}
+.params table { width: 100%; border-collapse: collapse; }
+.params caption {
+  font-family: var(--mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  padding: 0.9rem 0;
+  text-align: center;
+}
+.params td {
+  padding: 0.7rem 0.5rem;
+  border-top: 0.75px solid var(--rule);
+  font-family: var(--body);
+  font-size: 1.02rem;
+}
+.params td:first-child {
+  font-family: var(--display);
+  font-style: italic;
+  font-size: 1.2rem;
+  color: var(--oxblood);
+  width: 18%;
+}
+.params td:last-child { color: var(--ink-soft); text-align: right; font-style: italic; }
+.params td:nth-child(2) { font-variant-numeric: oldstyle-nums; }
+
+/* -------------------------------------------------------- code folding */
+details.code-fold {
+  margin: 1.6rem auto;
+  max-width: var(--measure);
+  border: 1px solid var(--rule);
+  background: rgba(255,252,244,0.6);
+}
+details.code-fold > summary {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  padding: 0.7rem 1rem;
+  cursor: pointer;
+  list-style: none;
+}
+details.code-fold > summary::before { content: "❧ "; color: var(--oxblood); }
+details.code-fold[open] > summary { border-bottom: 1px solid var(--rule); }
+
+div.sourceCode { background: transparent !important; margin: 0; }
+pre code { font-family: var(--mono) !important; font-size: 0.8rem; line-height: 1.65; color: var(--ink); }
+code:not(pre code) {
+  font-family: var(--mono);
+  font-size: 0.82em;
+  color: var(--oxblood);
+  background: rgba(140,47,30,0.06);
+  padding: 0.08em 0.35em;
+}
+
+/* ---------------------------------------------------------------- colophon */
+.colophon {
+  border-top: 1px solid var(--rule);
+  margin-top: 3rem;
+  padding: 2.6rem 0 5rem;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  line-height: 1.85;
+  letter-spacing: 0.02em;
+  color: var(--ink-faint);
+  text-align: center;
+}
+.colophon strong { color: var(--ink-soft); font-weight: 500; }
+.colophon .printer-mark {
+  font-family: var(--display);
+  font-style: italic;
+  font-size: 1.3rem;
+  color: var(--gilt);
+  margin-bottom: 1.2rem;
+}
+.colophon .disclaimer {
+  margin: 1.8rem auto 0;
+  max-width: 60ch;
+  padding: 1rem 1.2rem;
+  border: 0.75px solid var(--rule);
+  color: var(--ink-faint);
+  font-style: normal;
+  line-height: 1.7;
+}
+
+/* --------------------------------------------------------------- mobile */
+@media (max-width: 600px) {
+  body { font-size: 18px; }
+  .wrap { padding: 0 22px; }
+  .specimen .eqline { font-size: 1.15rem; white-space: normal; }
+  .frontis { padding: 3.5rem 0 2.5rem; }
+}

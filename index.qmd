@@ -1,0 +1,268 @@
+---
+title: "Atlas of Deterministic Forms"
+pagetitle: "Plate VII — The Butterfly · Atlas of Deterministic Forms"
+format:
+  html:
+    theme: none
+    css: styles.css
+    toc: false
+    code-fold: true
+    code-tools: false
+    code-summary: "Inspect the engraver's hand (R)"
+    embed-resources: true
+    fig-format: png
+    fig-dpi: 220
+execute:
+  echo: true
+  warning: false
+  message: false
+knitr:
+  opts_chunk:
+    dev: "ragg_png"
+---
+
+```{r}
+#| label: setup
+#| include: false
+
+library(ggplot2)
+library(dplyr)
+library(showtext)
+library(sysfonts)
+
+# Match the page's typography inside the plate.
+font_add_google("Playfair Display", "playfair")
+font_add_google("EB Garamond", "garamond")
+font_add_google("JetBrains Mono", "jbmono")
+showtext_auto()
+showtext_opts(dpi = 220)
+
+# Atlas palette (mirrors styles.css :root tokens)
+PAPER  <- "#f4ecd8"
+PAPER2 <- "#efe6cf"
+INK    <- "#2b2118"
+INKSOFT<- "#5a4a38"
+FAINT  <- "#8a7659"
+RULE   <- "#b9a87f"
+OXBLOOD<- "#8c2f1e"
+```
+
+```{=html}
+<header class="frontis">
+  <div class="wrap">
+    <p class="running-head">Atlas of Deterministic Forms &nbsp;·&nbsp; Volume I &nbsp;·&nbsp; Strange Attractors</p>
+
+    <p class="atlas-mark">being a study of order disguised as disorder</p>
+    <p class="plate-no">Plate VII</p>
+
+    <h1 class="title-main">The <em>Butterfly</em></h1>
+
+    <div class="ornament"><span>❧</span></div>
+
+    <p class="subtitle">
+      Three coupled equations describing a column of warming air — from which
+      Edward Lorenz drew, in 1963, the first portrait of a chaos that is wholly
+      determined yet forever unpredictable.
+    </p>
+
+    <div class="specimen">
+      <div class="specimen-label">The Governing System &mdash; after E. N. Lorenz, 1963</div>
+      <div class="eqline">dx/dt = <b>&sigma;</b>(y &minus; x)</div>
+      <div class="eqline">dy/dt = x(<b>&rho;</b> &minus; z) &minus; y</div>
+      <div class="eqline">dz/dt = xy &minus; <b>&beta;</b>z</div>
+    </div>
+
+    <p class="attribution">Plate drawn in R &middot; ggplot2 &middot; Typeset with Quarto</p>
+  </div>
+</header>
+```
+
+::: {.prose .lead}
+::: {.wrap}
+
+## On a Form Found in the Weather
+
+Edward Lorenz was not looking for beauty. In 1963 he was looking for the
+weather — running a stripped-down model of air rising and falling in a heated
+layer, three equations standing in for an entire atmosphere. To resume a
+calculation he once typed his numbers back in rounded to three decimals instead
+of six, expecting the same forecast. The forecast diverged completely. From
+that small discrepancy grew the whole idea of **sensitive dependence on initial
+conditions** — and, eventually, the figure on the facing plate.
+
+The trajectory never settles to a point, never closes into a loop, and never
+crosses itself. It is drawn toward an object that is neither a curve nor a
+surface but something between — a *strange attractor*. Released from almost any
+starting point, the system is pulled onto these two great wings and orbits one,
+then the other, in an order that never once repeats.
+
+::: {.epigraph}
+Two states differing by imperceptible amounts may eventually evolve into two
+considerably different states.
+:::
+
+What follows is a single continuous trajectory, integrated by hand through some
+twelve thousand steps and projected onto the *x–z* plane. No point was placed by
+chance; every position follows inexorably from the one before it.
+
+:::
+:::
+
+```{=html}
+<div class="plate-band">
+<div class="wrap">
+<div class="plate"><div class="plate-inner">
+```
+
+```{r}
+#| label: butterfly
+#| fig-width: 8.6
+#| fig-height: 9.4
+#| fig-alt: "An engraving-style rendering of the Lorenz attractor projected onto the x–z plane. A single hairline ink trajectory winds around two hollow lobes that together resemble a butterfly or a pair of owl's eyes, the strands never crossing and never repeating, drawn in dark sepia ink on aged cream paper."
+
+# --- The Lorenz system -------------------------------------------------------
+lorenz <- function(state, sigma = 10, rho = 28, beta = 8/3) {
+  x <- state[1]; y <- state[2]; z <- state[3]
+  c(sigma * (y - x),
+    x * (rho - z) - y,
+    x * y - beta * z)
+}
+
+# --- Classical fourth-order Runge-Kutta, written out by hand -----------------
+integrate_rk4 <- function(state0, dt = 0.005, steps = 12000) {
+  out <- matrix(0, nrow = steps + 1, ncol = 3)
+  out[1, ] <- state0
+  s <- state0
+  for (i in seq_len(steps)) {
+    k1 <- lorenz(s)
+    k2 <- lorenz(s + dt/2 * k1)
+    k3 <- lorenz(s + dt/2 * k2)
+    k4 <- lorenz(s + dt   * k3)
+    s  <- s + dt/6 * (k1 + 2*k2 + 2*k3 + k4)
+    out[i + 1, ] <- s
+  }
+  as.data.frame(setNames(as.data.frame(out), c("x", "y", "z")))
+}
+
+traj <- integrate_rk4(c(0.1, 0.0, 0.0))
+
+# Speed along the path — lets the ink swell on slow passes and thin on fast
+# ones, the way a burin leaves a heavier line under pressure.
+traj <- traj |>
+  mutate(
+    dx = c(0, diff(x)), dy = c(0, diff(y)), dz = c(0, diff(z)),
+    speed = sqrt(dx^2 + dy^2 + dz^2)
+  )
+
+ggplot(traj, aes(x, z)) +
+  geom_path(aes(linewidth = -speed), colour = INK, alpha = 0.42,
+            lineend = "round") +
+  scale_linewidth(range = c(0.12, 0.5), guide = "none") +
+  # the two fixed points the wings orbit, marked like an old chart
+  annotate("point", x = c(-8.485, 8.485), y = 27, shape = 3,
+           size = 2.2, stroke = 0.4, colour = OXBLOOD) +
+  annotate("text", x = 8.485, y = 27, label = "  C₊", hjust = 0,
+           family = "jbmono", size = 3, colour = OXBLOOD) +
+  annotate("text", x = -8.485, y = 27, label = "C₋  ", hjust = 1,
+           family = "jbmono", size = 3, colour = OXBLOOD) +
+  coord_fixed(ratio = 1, clip = "off") +
+  labs(x = "x  →  convection intensity",
+       y = "z  →  vertical temperature variation") +
+  theme_minimal(base_family = "garamond") +
+  theme(
+    plot.background  = element_rect(fill = PAPER, colour = NA),
+    panel.background = element_rect(fill = PAPER, colour = NA),
+    panel.grid.major = element_line(colour = RULE, linewidth = 0.18),
+    panel.grid.minor = element_blank(),
+    axis.text  = element_text(family = "jbmono", colour = FAINT, size = 8),
+    axis.title.x = element_text(family = "garamond", face = "italic",
+                                colour = INKSOFT, size = 11,
+                                margin = margin(t = 12)),
+    axis.title.y = element_text(family = "garamond", face = "italic",
+                                colour = INKSOFT, size = 11,
+                                margin = margin(r = 12)),
+    axis.ticks = element_blank(),
+    plot.margin = margin(18, 22, 14, 14)
+  )
+```
+
+```{=html}
+</div></div>
+<div class="plate-caption">
+  <div class="figlabel">Fig. 1</div>
+  <div class="figtitle">Projection of the attractor upon the x–z plane</div>
+  <p class="fignote">
+    A single trajectory of twelve thousand steps, integrated by fourth-order
+    Runge–Kutta. The crosses mark the two unstable fixed points
+    <i>C₊</i> and <i>C₋</i>, about which the path forever circles without ever
+    coming to rest upon either.
+  </p>
+</div>
+</div>
+</div>
+```
+
+::: {.prose}
+::: {.wrap}
+
+## Reading the Plate
+
+The two lobes are not orbits in the ordinary sense. Each is woven from
+infinitely many strands that approach without ever touching — the trajectory
+spirals outward on one wing until it crosses a threshold, then is flung across
+to the other, and back, in a sequence with no period. Knowing the rule exactly
+tells you everything about the *shape* and almost nothing about the *future*:
+to predict where the path will be a minute hence, you would need its starting
+point to infinite precision.
+
+```{=html}
+<div class="params">
+  <table>
+    <caption>Parameters of the Plate</caption>
+    <tbody>
+      <tr><td>σ</td><td>10</td><td>the Prandtl number — fluid against its own friction</td></tr>
+      <tr><td>ρ</td><td>28</td><td>the Rayleigh number — the heat driving the convection</td></tr>
+      <tr><td>β</td><td>8 ⁄ 3</td><td>a geometric ratio of the convecting layer</td></tr>
+    </tbody>
+  </table>
+</div>
+```
+
+At these three values — the canonical set Lorenz reported — the system tips past
+its last stable resting state and onto the attractor. Lower the heat *ρ* and the
+butterfly collapses to a single still point; the weather, as it were, calms. Hold
+it here and the form persists indefinitely, drawn anew yet never quite the same.
+
+::: {.epigraph}
+Chaos: when the present determines the future, but the approximate present does
+not approximately determine the future.
+:::
+
+:::
+:::
+
+```{=html}
+<footer class="colophon">
+<div class="wrap">
+  <p class="printer-mark">❦</p>
+  <p>
+    <strong>ATLAS OF DETERMINISTIC FORMS</strong> &middot; Plate VII &middot;
+    <i>The Butterfly</i><br>
+    Engraved entirely in <strong>Quarto</strong>; the figure struck from
+    <strong>R + ggplot2</strong> by way of the <strong>ragg</strong> device,
+    set in Playfair Display, EB Garamond, and JetBrains Mono.
+  </p>
+  <p>
+    System after E. N. Lorenz, <i>Deterministic Nonperiodic Flow</i>,
+    J. Atmos. Sci. 20 (1963). Closing epigraph after Edward Lorenz.
+  </p>
+  <p class="disclaimer">
+    This project contains synthetic data and analysis created for demonstration
+    purposes only. The “atlas” and its plate are an artificial framing; all
+    values are generated programmatically from the Lorenz equations, and this
+    page was produced with AI assistance to showcase Quarto's design
+    capabilities.
+  </p>
+</div>
+</footer>
+```
