@@ -25,6 +25,8 @@ knitr:
 #| label: setup
 #| include: false
 
+library(ragg)
+library(curl)
 library(ggplot2)
 library(dplyr)
 library(showtext)
